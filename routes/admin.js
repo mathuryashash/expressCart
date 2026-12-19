@@ -412,7 +412,7 @@ router.post('/admin/settings/page/delete', restrict, checkAccess, async (req, re
 });
 
 // new menu item
-router.post('/admin/settings/menu/new', restrict, checkAccess, (req, res) => {
+router.post('/admin/settings/menu/new', csrfProtection, restrict, checkAccess, (req, res) => {
     const result = newMenu(req);
     if(result === false){
         res.status(400).json({ message: 'Failed creating menu.' });
