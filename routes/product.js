@@ -447,8 +447,14 @@ router.post('/admin/product/deleteimage', restrict, checkAccess, async (req, res
         await db.products.updateOne({ _id: getId(req.body.product_id) }, { $set: { productImages: imageList } }, { multi: false });
         res.status(200).json({ message: 'Image successfully deleted' });
     }else{
-        // remove the image from disk
-        fs.unlink(path.join('public', req.body.productImage), (err) => {
+        // remove the image from disk, only if it resolves to inside the uploads folder
+        const uploadsDir = path.resolve('public', 'uploads');
+        const imagePath = path.resolve(path.join('public', req.body.productImage));
+        if(!imagePath.startsWith(uploadsDir + path.sep)){
+            res.status(400).json({ message: 'Image not removed, please try again.' });
+            return;
+        }
+        fs.unlink(imagePath, (err) => {
             if(err){
                 res.status(400).json({ message: 'Image not removed, please try again.' });
             }else{
