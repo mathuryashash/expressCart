@@ -756,7 +756,7 @@ router.post('/admin/file/upload', restrict, checkAccess, upload.single('uploadFi
 });
 
 // delete a file via ajax request
-router.post('/admin/testEmail', restrict, (req, res) => {
+router.post('/admin/testEmail', csrfProtection, restrict, (req, res) => {
     const config = req.app.config;
     // TODO: Should fix this to properly handle result
     sendEmail(config.emailAddress, 'expressCart test email', 'Your email settings are working');
