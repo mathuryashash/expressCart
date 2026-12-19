@@ -11,6 +11,7 @@ const mime = require('mime-type/with-db');
 const csrf = require('csurf');
 const util = require('util');
 const stream = require('stream');
+const _ = require('lodash');
 const { validateJson } = require('../lib/schema');
 const {
     clearSessionValue,
@@ -820,18 +821,19 @@ router.post('/admin/searchall', restrict, async (req, res, next) => {
         orderQuery.amount = req.body.searchValue;
         productQuery.productPrice = req.body.searchValue;
     }else{
-        // String searches
+        // String searches, matching the user input as literal text
+        const searchRegex = new RegExp(_.escapeRegExp(searchValue), 'img');
         customerQuery.$or = [
-            { firstName: { $regex: new RegExp(searchValue, 'img') } },
-            { lastName: { $regex: new RegExp(searchValue, 'img') } }
+            { firstName: { $regex: searchRegex } },
+            { lastName: { $regex: searchRegex } }
         ];
         orderQuery.$or = [
-            { orderFirstname: { $regex: new RegExp(searchValue, 'img') } },
-            { orderLastname: { $regex: new RegExp(searchValue, 'img') } }
+            { orderFirstname: { $regex: searchRegex } },
+            { orderLastname: { $regex: searchRegex } }
         ];
         productQuery.$or = [
-            { productTitle: { $regex: new RegExp(searchValue, 'img') } },
-            { productDescription: { $regex: new RegExp(searchValue, 'img') } }
+            { productTitle: { $regex: searchRegex } },
+            { productDescription: { $regex: searchRegex } }
         ];
     }
 
