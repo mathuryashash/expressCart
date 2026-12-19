@@ -37,6 +37,12 @@ const {
 const ObjectId = require('mongodb').ObjectID;
 const router = express.Router();
 const csrfProtection = csrf({ cookie: true });
+// As above, but JSON requests need no token: another site cannot send them without
+// a CORS preflight, which this app does not allow. Form posts must send the token.
+const csrfProtectionExceptJson = csrf({
+    cookie: true,
+    value: (req) => req.is('application/json') ? req.csrfToken() : req.headers['csrf-token']
+});
 
 // Regex
 const emailRegex = /\S+@\S+\.\S+/;
@@ -356,7 +362,7 @@ router.get('/admin/settings/pages/edit/:page', csrfProtection, restrict, checkAc
 });
 
 // insert/update page
-router.post('/admin/settings/page', restrict, checkAccess, async (req, res) => {
+router.post('/admin/settings/page', csrfProtectionExceptJson, restrict, checkAccess, async (req, res) => {
     const db = req.app.db;
 
     const doc = {
