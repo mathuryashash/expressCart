@@ -37,6 +37,12 @@ const {
 const ObjectId = require('mongodb').ObjectID;
 const router = express.Router();
 const csrfProtection = csrf({ cookie: true });
+// For routes that also accept an API key; must run after `restrict`. A browser cannot forge
+// the apiKey header cross-site, so those requests are given a valid token.
+const csrfProtectionUnlessApiKey = csrf({
+    cookie: true,
+    value: (req) => (req.apiAuthenticated ? req.csrfToken() : req.body._csrf || req.headers['csrf-token'])
+});
 
 // Regex
 const emailRegex = /\S+@\S+\.\S+/;
@@ -511,7 +517,7 @@ router.get('/admin/settings/discount/edit/:id', csrfProtection, restrict, checkA
 });
 
 // Update discount code
-router.post('/admin/settings/discount/update', restrict, checkAccess, async (req, res) => {
+router.post('/admin/settings/discount/update', restrict, checkAccess, csrfProtectionUnlessApiKey, async (req, res) => {
     const db = req.app.db;
 
      // Doc to insert
