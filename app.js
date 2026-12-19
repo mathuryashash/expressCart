@@ -15,6 +15,7 @@ const numeral = require('numeral');
 const helmet = require('helmet');
 const colors = require('colors');
 const cron = require('node-cron');
+const csrf = require('csurf');
 const crypto = require('crypto');
 const { getConfig, getPaymentConfig, updateConfigLocal } = require('./lib/config');
 const { runIndexing } = require('./lib/indexing');
@@ -401,6 +402,12 @@ app.use((req, res, next) => {
 // Ran on all routes
 app.use((req, res, next) => {
     res.setHeader('Cache-Control', 'no-cache, no-store');
+    next();
+});
+
+// The global search POSTs from any admin page, so give each of them a CSRF token
+app.get('/admin*', csrf({ cookie: true }), (req, res, next) => {
+    res.locals.csrfToken = req.csrfToken();
     next();
 });
 
