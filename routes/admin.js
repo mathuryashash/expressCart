@@ -638,7 +638,7 @@ router.delete('/admin/settings/discount/delete', restrict, checkAccess, async (r
 });
 
 // Add image by URL
-router.post('/admin/file/url', restrict, checkAccess, async (req, res) => {
+router.post('/admin/file/url', csrfProtection, restrict, checkAccess, async (req, res) => {
     const db = req.app.db;
 
     // get the product form the DB

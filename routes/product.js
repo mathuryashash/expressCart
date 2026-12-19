@@ -1,4 +1,5 @@
 const express = require('express');
+const csrf = require('csurf');
 const { restrict, checkAccess } = require('../lib/auth');
 const {
     getId,
@@ -17,6 +18,7 @@ const rimraf = require('rimraf');
 const fs = require('fs');
 const path = require('path');
 const router = express.Router();
+const csrfProtection = csrf({ cookie: true });
 
 router.get('/admin/products/:page?', restrict, async (req, res, next) => {
     let pageNum = 1;
@@ -150,7 +152,7 @@ router.post('/admin/product/insert', restrict, checkAccess, async (req, res) => 
 });
 
 // render the editor
-router.get('/admin/product/edit/:id', restrict, checkAccess, async (req, res) => {
+router.get('/admin/product/edit/:id', csrfProtection, restrict, checkAccess, async (req, res) => {
     const db = req.app.db;
 
     const images = await getImages(req.params.id, req, res);
@@ -186,7 +188,8 @@ router.get('/admin/product/edit/:id', restrict, checkAccess, async (req, res) =>
         messageType: clearSessionValue(req.session, 'messageType'),
         config: req.app.config,
         editor: true,
-        helpers: req.handlebars.helpers
+        helpers: req.handlebars.helpers,
+        csrfToken: req.csrfToken()
     });
 });
 
