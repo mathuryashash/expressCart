@@ -625,7 +625,7 @@ router.post('/admin/settings/discount/create', csrfProtection, restrict, checkAc
 });
 
 // Delete discount code
-router.delete('/admin/settings/discount/delete', restrict, checkAccess, async (req, res) => {
+router.delete('/admin/settings/discount/delete', csrfProtection, restrict, checkAccess, async (req, res) => {
     const db = req.app.db;
 
     try{
