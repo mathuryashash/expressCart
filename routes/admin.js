@@ -442,7 +442,7 @@ router.post('/admin/settings/menu/delete', restrict, checkAccess, (req, res) => 
 });
 
 // We call this via a Ajax call to save the order from the sortable list
-router.post('/admin/settings/menu/saveOrder', restrict, checkAccess, (req, res) => {
+router.post('/admin/settings/menu/saveOrder', csrfProtection, restrict, checkAccess, (req, res) => {
     const result = orderMenu(req, res);
     if(result === false){
         res.status(400).json({ message: 'Failed saving menu order' });
