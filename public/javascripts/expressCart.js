@@ -25,6 +25,9 @@ $(document).ready(function (){
             $.ajax({
                 method: 'POST',
                 url: '/admin/setup_action',
+                headers: {
+                    'csrf-token': $('meta[name="csrfToken"]').attr('content')
+                },
                 data: {
                     usersName: $('#usersName').val(),
                     userEmail: $('#userEmail').val(),
