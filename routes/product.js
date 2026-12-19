@@ -14,9 +14,11 @@ const { validateJson } = require('../lib/schema');
 const { paginateData } = require('../lib/paginate');
 const colors = require('colors');
 const rimraf = require('rimraf');
+const csrf = require('csurf');
 const fs = require('fs');
 const path = require('path');
 const router = express.Router();
+const csrfProtection = csrf({ cookie: true });
 
 router.get('/admin/products/:page?', restrict, async (req, res, next) => {
     let pageNum = 1;
@@ -76,7 +78,7 @@ router.get('/admin/products/filter/:search', restrict, async (req, res, next) =>
 });
 
 // insert form
-router.get('/admin/product/new', restrict, checkAccess, (req, res) => {
+router.get('/admin/product/new', csrfProtection, restrict, checkAccess, (req, res) => {
     res.render('product-new', {
         title: 'New product',
         session: req.session,
@@ -89,7 +91,8 @@ router.get('/admin/product/new', restrict, checkAccess, (req, res) => {
         editor: true,
         admin: true,
         helpers: req.handlebars.helpers,
-        config: req.app.config
+        config: req.app.config,
+        csrfToken: req.csrfToken()
     });
 });
 
@@ -150,7 +153,7 @@ router.post('/admin/product/insert', restrict, checkAccess, async (req, res) => 
 });
 
 // render the editor
-router.get('/admin/product/edit/:id', restrict, checkAccess, async (req, res) => {
+router.get('/admin/product/edit/:id', csrfProtection, restrict, checkAccess, async (req, res) => {
     const db = req.app.db;
 
     const images = await getImages(req.params.id, req, res);
@@ -186,7 +189,8 @@ router.get('/admin/product/edit/:id', restrict, checkAccess, async (req, res) =>
         messageType: clearSessionValue(req.session, 'messageType'),
         config: req.app.config,
         editor: true,
-        helpers: req.handlebars.helpers
+        helpers: req.handlebars.helpers,
+        csrfToken: req.csrfToken()
     });
 });
 
