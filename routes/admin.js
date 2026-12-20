@@ -433,7 +433,7 @@ router.post('/admin/settings/menu/update', restrict, checkAccess, (req, res) => 
 });
 
 // delete menu item
-router.post('/admin/settings/menu/delete', restrict, checkAccess, (req, res) => {
+router.post('/admin/settings/menu/delete', csrfProtection, restrict, checkAccess, (req, res) => {
     const result = deleteMenu(req, req.body.menuId);
     if(result === false){
         res.status(400).json({ message: 'Failed deleting menu.' });
