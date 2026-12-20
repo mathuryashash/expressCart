@@ -13,10 +13,12 @@ const { indexProducts } = require('../lib/indexing');
 const { validateJson } = require('../lib/schema');
 const { paginateData } = require('../lib/paginate');
 const colors = require('colors');
+const csrf = require('csurf');
 const rimraf = require('rimraf');
 const fs = require('fs');
 const path = require('path');
 const router = express.Router();
+const csrfProtection = csrf({ cookie: true });
 
 router.get('/admin/products/:page?', restrict, async (req, res, next) => {
     let pageNum = 1;
@@ -150,7 +152,7 @@ router.post('/admin/product/insert', restrict, checkAccess, async (req, res) => 
 });
 
 // render the editor
-router.get('/admin/product/edit/:id', restrict, checkAccess, async (req, res) => {
+router.get('/admin/product/edit/:id', csrfProtection, restrict, checkAccess, async (req, res) => {
     const db = req.app.db;
 
     const images = await getImages(req.params.id, req, res);
@@ -186,7 +188,8 @@ router.get('/admin/product/edit/:id', restrict, checkAccess, async (req, res) =>
         messageType: clearSessionValue(req.session, 'messageType'),
         config: req.app.config,
         editor: true,
-        helpers: req.handlebars.helpers
+        helpers: req.handlebars.helpers,
+        csrfToken: req.csrfToken()
     });
 });
 
