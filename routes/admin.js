@@ -38,6 +38,15 @@ const {
 const ObjectId = require('mongodb').ObjectID;
 const router = express.Router();
 const csrfProtection = csrf({ cookie: true });
+// A cross-site form cannot send application/json, and a cross-origin script can only
+// do so after a CORS preflight, which this app never grants. All else needs a token.
+const csrfProtectionExceptJson = (req, res, next) => {
+    if(req.is('application/json')){
+        next();
+        return;
+    }
+    csrfProtection(req, res, next);
+};
 
 // Regex
 const emailRegex = /\S+@\S+\.\S+/;
@@ -357,7 +366,7 @@ router.get('/admin/settings/pages/edit/:page', csrfProtection, restrict, checkAc
 });
 
 // insert/update page
-router.post('/admin/settings/page', restrict, checkAccess, async (req, res) => {
+router.post('/admin/settings/page', restrict, checkAccess, csrfProtectionExceptJson, async (req, res) => {
     const db = req.app.db;
 
     const doc = {
