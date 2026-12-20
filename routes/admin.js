@@ -39,6 +39,16 @@ const ObjectId = require('mongodb').ObjectID;
 const router = express.Router();
 const csrfProtection = csrf({ cookie: true });
 
+// Use after restrict: a verified API key is sent in a header, not by cookie,
+// so only session requests need a CSRF token
+const csrfUnlessApiKey = (req, res, next) => {
+    if(req.apiAuthenticated){
+        next();
+        return;
+    }
+    csrfProtection(req, res, next);
+};
+
 // Regex
 const emailRegex = /\S+@\S+\.\S+/;
 const numericRegex = /^\d*\.?\d*$/;
@@ -512,7 +522,7 @@ router.get('/admin/settings/discount/edit/:id', csrfProtection, restrict, checkA
 });
 
 // Update discount code
-router.post('/admin/settings/discount/update', restrict, checkAccess, async (req, res) => {
+router.post('/admin/settings/discount/update', restrict, csrfUnlessApiKey, checkAccess, async (req, res) => {
     const db = req.app.db;
 
      // Doc to insert
