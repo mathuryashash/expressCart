@@ -261,7 +261,7 @@ router.post('/admin/createApiKey', restrict, checkAccess, async (req, res) => {
 });
 
 // settings update
-router.post('/admin/settings/update', restrict, checkAccess, (req, res) => {
+router.post('/admin/settings/update', csrfProtection, restrict, checkAccess, (req, res) => {
     const result = updateConfig(req.body);
     if(result === true){
         req.app.config = getConfig();
