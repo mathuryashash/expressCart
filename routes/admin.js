@@ -423,7 +423,7 @@ router.post('/admin/settings/menu/new', csrfProtection, restrict, checkAccess, (
 });
 
 // update existing menu item
-router.post('/admin/settings/menu/update', restrict, checkAccess, (req, res) => {
+router.post('/admin/settings/menu/update', csrfProtection, restrict, checkAccess, (req, res) => {
     const result = updateMenu(req);
     if(result === false){
         res.status(400).json({ message: 'Failed updating menu.' });
