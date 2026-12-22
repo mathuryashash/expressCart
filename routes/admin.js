@@ -117,7 +117,7 @@ router.post('/admin/login_action', async (req, res) => {
 });
 
 // setup form is shown when there are no users setup in the DB
-router.get('/admin/setup', async (req, res) => {
+router.get('/admin/setup', csrfProtection, async (req, res) => {
     const db = req.app.db;
 
     const userCount = await db.users.countDocuments({});
@@ -132,7 +132,8 @@ router.get('/admin/setup', async (req, res) => {
             helpers: req.handlebars.helpers,
             message: clearSessionValue(req.session, 'message'),
             messageType: clearSessionValue(req.session, 'messageType'),
-            showFooter: 'showFooter'
+            showFooter: 'showFooter',
+            csrfToken: req.csrfToken()
         });
         return;
     }
@@ -140,7 +141,7 @@ router.get('/admin/setup', async (req, res) => {
 });
 
 // insert a user
-router.post('/admin/setup_action', async (req, res) => {
+router.post('/admin/setup_action', csrfProtection, async (req, res) => {
     const db = req.app.db;
 
     const doc = {
