@@ -453,7 +453,7 @@ router.post('/admin/settings/menu/saveOrder', csrfProtection, restrict, checkAcc
 });
 
 // validate the permalink
-router.post('/admin/validatePermalink', csrfProtection, async (req, res) => {
+router.post('/admin/validatePermalink', async (req, res) => {
     // if doc id is provided it checks for permalink in any products other that one provided,
     // else it just checks for any products with that permalink
     const db = req.app.db;
