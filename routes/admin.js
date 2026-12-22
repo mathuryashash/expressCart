@@ -634,6 +634,7 @@ router.delete('/admin/settings/discount/delete', csrfProtection, restrict, check
         res.status(200).json({ message: 'Discount code successfully deleted' });
         return;
     }catch(ex){
+        console.error('Failed to delete discount code', ex.message);
         res.status(400).json({ message: 'Error deleting discount code. Please try again.' });
     }
 });
