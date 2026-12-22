@@ -429,7 +429,7 @@ app.use((req, res, next) => {
 // error handlers
 
 // development error handler
-// will print stacktrace
+// will print stacktrace, so this block must stay gated on the development env
 if(app.get('env') === 'development'){
     app.use((err, req, res, next) => {
         console.error(colors.red(err.stack));
