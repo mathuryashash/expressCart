@@ -688,7 +688,7 @@ router.post('/admin/file/url', restrict, checkAccess, async (req, res) => {
 
 // upload the file
 const upload = multer({ dest: 'public/uploads/' });
-router.post('/admin/file/upload', restrict, checkAccess, upload.single('uploadFile'), async (req, res) => {
+router.post('/admin/file/upload', csrfProtection, restrict, checkAccess, upload.single('uploadFile'), async (req, res) => {
     const db = req.app.db;
 
     if(req.file){
