@@ -764,7 +764,7 @@ router.post('/admin/testEmail', csrfProtection, restrict, (req, res) => {
     res.status(200).json({ message: 'Test email sent' });
 });
 
-router.post('/admin/searchall', restrict, async (req, res, next) => {
+router.post('/admin/searchall', csrfProtection, restrict, async (req, res, next) => {
     const db = req.app.db;
     const searchValue = req.body.searchValue;
     const limitReturned = 5;
